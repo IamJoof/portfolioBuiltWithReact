@@ -11,70 +11,45 @@ export const profile = {
   github: 'https://github.com/IamJoof',
   facebook: 'https://www.facebook.com/JoofMacapaz',
   intro:
-    'I build the storefronts, APIs and admin panels behind online print shops in seven countries.',
+    'I build the storefronts, APIs and admin panels behind e-commerce websites in seven countries.',
   about: [
-    'I am a web developer at Glophics, where I work on sticker-printing websites for seven countries. I graduated with a Bachelor of Science in Information Technology from Cebu Technological University, Danao Campus.',
+    'I am a web developer at Glophics, where I work on e-commerce websites for seven countries. I graduated with a Bachelor of Science in Information Technology from Cebu Technological University, Danao Campus.',
     'I enjoy learning new technologies, improving my skills, and contributing to projects that create value. My goal is to keep growing through hands-on experience, teamwork and continuous learning.',
   ],
 };
 
-export interface FeaturedProject {
-  title: string;
-  summary: string;
-  stack: string[];
-  shot: {
-    src: string;
-    alt: string;
-    /** Shown in the preview's address bar. */
-    host: string;
-  };
-}
-
-// Shown large, with a homepage snapshot.
-export const featured: FeaturedProject[] = [];
-
-export interface Storefront {
+export interface Layer {
   name: string;
-  /** The country the site sells to. */
-  market: string;
+  /** What this part of the site is. */
   summary: string;
-  host: string;
-  url: string;
-  src: string;
+  /** What happens here when an order passes through; shown in the hero. */
+  onOrder: string;
 }
 
-const store = (file: string, name: string, market: string, host: string, summary: string): Storefront => ({
-  name,
-  market,
-  summary,
-  host,
-  url: `https://${host}`,
-  src: `/work/${file}.webp`,
-});
-
-export const storefrontsIntro = {
-  title: 'Sticker printing websites I currently work on',
+// The work I do now, described without naming the sites themselves.
+export const work = {
+  title: 'E-commerce websites for seven countries',
   summary:
-    'Glophics prints custom stickers for businesses and sells them through a dedicated website for each country. As a developer on the team, I build features and fix bugs across the API, the storefront and the admin panel of each site below.',
+    'A family of online shops, with a dedicated website for each of seven countries and its own currency and shipping. I build features and fix bugs across all three parts of every site.',
   stack: ['Laravel', 'PHP', 'Nuxt 2', 'Vue 2', 'Vuex', 'MySQL', 'JavaScript'],
+  layers: [
+    {
+      name: 'Storefront',
+      summary: 'The pages where customers browse products, build an order and check out.',
+      onOrder: 'A customer checks out.',
+    },
+    {
+      name: 'API',
+      summary: 'The service behind the storefront and the admin panel, where the data and the business rules live.',
+      onOrder: 'The order is checked and saved.',
+    },
+    {
+      name: 'Admin panel',
+      summary: 'The internal tool the team uses to manage orders, products and customers.',
+      onOrder: 'The team sees it and starts work.',
+    },
+  ] satisfies Layer[],
 };
-
-export const storefronts: Storefront[] = [
-  store('stickerjapan', 'Sticker Japan', 'Japan', 'www.stickerjapan.com',
-    'Sells custom stickers, business cards, tin badges and magnets to customers across Japan. The site is in Japanese, with prices in yen.'),
-  store('allstickerprinting', 'All Sticker Printing', 'United States', 'www.allstickerprinting.com',
-    'Serves the United States with stickers, business cards, buttons and magnets, priced in US dollars with US-wide shipping.'),
-  store('ozstickerprinting', 'Oz Sticker Printing', 'Australia', 'www.ozstickerprinting.com',
-    'Serves Australia with stickers, business cards, badges and magnets, priced in Australian dollars with Australia-wide shipping.'),
-  store('singaprinting', 'Singa Printing', 'Singapore', 'www.singaprinting.com',
-    'Serves Singapore with stickers, business cards, badges and magnets, priced in Singapore dollars with island-wide shipping.'),
-  store('stickercanada', 'Sticker Canada', 'Canada', 'www.stickercanada.com',
-    'Serves Canada with stickers, business cards, buttons and magnets, priced in Canadian dollars with Canada-wide shipping.'),
-  store('stickerdot', 'Stickerdot', 'New Zealand', 'www.stickerdot.co.nz',
-    'Serves New Zealand with stickers, business cards, badges and magnets, priced in New Zealand dollars with nationwide shipping.'),
-  store('stickermarket', 'Sticker Market', 'United Kingdom', 'www.stickermarket.co.uk',
-    'Serves the United Kingdom with stickers, business cards, badges and magnets, priced in pounds with UK-wide delivery.'),
-];
 
 export interface Project {
   title: string;

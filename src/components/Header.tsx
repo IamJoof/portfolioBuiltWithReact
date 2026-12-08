@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { profile, sections } from '../data';
 
 const Header = () => {
@@ -11,9 +12,31 @@ const Header = () => {
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
   );
 
-  const switchTheme = () => {
+  const switchTheme = (e: MouseEvent<HTMLButtonElement>) => {
     const next = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    const apply = () => {
+      root.dataset.theme = next;
+    };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduced || !('startViewTransition' in document)) {
+      apply();
+    } else {
+      // The new theme spreads out in a circle from the switch itself.
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      root.style.setProperty('--wipe-x', `${x}px`);
+      root.style.setProperty('--wipe-y', `${y}px`);
+      root.style.setProperty('--wipe-r', `${radius}px`);
+      // Colour fades are paused so the two themes meet at a clean edge.
+      root.classList.add('is-switching-theme');
+      document
+        .startViewTransition(apply)
+        .finished.finally(() => root.classList.remove('is-switching-theme'));
+    }
     try {
       localStorage.setItem('theme', next);
     } catch {

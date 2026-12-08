@@ -8,7 +8,7 @@ const Education = () => (
         {education.map((item) => (
           <li className="timeline__item" key={item.period} data-reveal>
             <p className="timeline__period">{item.period}</p>
-            <div>
+            <div className="timeline__body">
               <h3 className="timeline__title">{item.title}</h3>
               <p className="timeline__school">{item.school}</p>
               {item.note && <p className="timeline__note">{item.note}</p>}

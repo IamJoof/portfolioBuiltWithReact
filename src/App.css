@@ -40,7 +40,7 @@
   --band-muted: #a5a59f;
   --band-line: #2a2a28;
   --field-line: #75756f;
-  --wash: var(--wash);
+  --wash: rgba(255, 255, 255, 0.08);
   --accent-text: #f7b32b;
 }
 
@@ -252,6 +252,33 @@ a {
   transform-origin: left;
 }
 
+/* Changing theme: the new one spreads out in a circle from the switch. */
+.is-switching-theme *,
+.is-switching-theme *::before,
+.is-switching-theme *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-wipe 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes theme-wipe {
+  from {
+    clip-path: circle(0 at var(--wipe-x) var(--wipe-y));
+  }
+
+  to {
+    clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y));
+  }
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
@@ -265,20 +292,35 @@ a {
   overflow: hidden;
 }
 
-/* A soft light that follows the cursor. */
-.hero::before {
+/* A soft light that follows the cursor, and a dotted grid that shows only inside it. */
+.hero::before,
+.hero::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(34rem circle at var(--mx) var(--my), rgba(247, 179, 43, 0.16), transparent 65%);
   opacity: 0;
   transition: opacity 0.5s;
   pointer-events: none;
 }
 
+.hero::before {
+  background: radial-gradient(34rem circle at var(--mx) var(--my), rgba(247, 179, 43, 0.16), transparent 65%);
+}
+
+.hero::after {
+  background-image: radial-gradient(var(--band-muted) 1px, transparent 1.5px);
+  background-size: 1.5rem 1.5rem;
+  -webkit-mask-image: radial-gradient(20rem circle at var(--mx) var(--my), #000, transparent 70%);
+  mask-image: radial-gradient(20rem circle at var(--mx) var(--my), #000, transparent 70%);
+}
+
 @media (hover: hover) {
   .hero:hover::before {
     opacity: 1;
+  }
+
+  .hero:hover::after {
+    opacity: 0.45;
   }
 }
 
@@ -292,34 +334,42 @@ a {
 
 .hero__text {
   align-self: center;
-  padding-block: clamp(3rem, 8vh, 6rem);
+  padding-block: clamp(2.5rem, 7vh, 5rem);
 }
 
 .hero__name {
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(3.5rem, 13vw, 11.5rem);
+  font-size: clamp(3.5rem, 12.5vw, 10.5rem);
   line-height: 0.86;
   letter-spacing: -0.045em;
 }
 
+/* Each line of the name rises from behind its own baseline. */
 .hero__name span {
   display: block;
-  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: unveil 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .hero__name span:last-child {
   color: var(--accent-text);
-  animation-delay: 0.08s;
+  animation-delay: 0.1s;
+}
+
+.hero__lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
 }
 
 .hero__intro {
   max-width: 38rem;
-  margin-top: clamp(1.5rem, 4vh, 2.5rem);
   font-size: clamp(1.125rem, 1.6vw, 1.3rem);
   line-height: 1.5;
   color: var(--band-ink);
-  animation: rise 0.7s 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .hero__actions {
@@ -327,7 +377,7 @@ a {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 2rem;
-  animation: rise 0.7s 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise 0.7s 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes rise {
@@ -335,6 +385,148 @@ a {
     opacity: 0;
     transform: translateY(1.5rem);
   }
+}
+
+@keyframes unveil {
+  from {
+    clip-path: inset(-30% 0 100% 0);
+    transform: translateY(100%);
+  }
+
+  to {
+    clip-path: inset(-30% 0 -30% 0);
+    transform: none;
+  }
+}
+
+/* ---------- Order flow ---------- */
+
+/* An order lights up each part of the shop in turn, the way an order tracker does. */
+.flow {
+  --dot: 0.85rem;
+  --step-gap: 1.1rem;
+  justify-self: end;
+  width: 100%;
+  max-width: 23rem;
+  animation: rise 0.7s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.flow__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid var(--band-line);
+  font-size: 0.95rem;
+  color: var(--band-muted);
+}
+
+.flow__order {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--band-ink);
+}
+
+.flow__steps {
+  display: grid;
+  gap: var(--step-gap);
+}
+
+.flow__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--dot) minmax(0, 1fr);
+  gap: 0 0.9rem;
+}
+
+.flow__dot {
+  position: relative;
+  z-index: 1;
+  width: var(--dot);
+  height: var(--dot);
+  margin-top: 0.4rem;
+  border: 1.5px solid var(--band-muted);
+  border-radius: 50%;
+  background: var(--band);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.6s;
+}
+
+/* The line to the next part: a grey track with a mango fill that runs down it. */
+.flow__step:not(:last-child)::before,
+.flow__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--dot) / 2 - 1px);
+  top: calc(0.4rem + var(--dot));
+  bottom: calc(-1 * var(--step-gap) - 0.4rem);
+  width: 2px;
+  background: var(--band-line);
+}
+
+.flow__step:not(:last-child)::after {
+  background: var(--mango);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.flow__step.is-passed::after {
+  transform: scaleY(1);
+}
+
+.flow__name,
+.flow__does {
+  display: block;
+}
+
+.flow__name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--band-muted);
+  transition: color 0.3s;
+}
+
+.flow__does {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--band-muted);
+}
+
+.flow__step.is-on .flow__dot {
+  border-color: var(--mango);
+  background: var(--mango);
+  box-shadow: 0 0 0 0.3rem rgba(247, 179, 43, 0.2);
+}
+
+.flow__step.is-on .flow__name {
+  color: var(--band-ink);
+}
+
+/* Later parts wait for the line to reach them before lighting up. */
+.flow__step + .flow__step .flow__dot,
+.flow__step + .flow__step .flow__name {
+  transition-delay: 0.6s;
+}
+
+/* Starting a new order clears the last one at once. */
+.flow--reset .flow__dot,
+.flow--reset .flow__name,
+.flow--reset .flow__step::after {
+  transition: none;
+}
+
+.flow__again {
+  margin-top: 1.4rem;
+}
+
+.flow__again[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* ---------- Sections ---------- */
@@ -370,8 +562,8 @@ a {
 
 [data-reveal] {
   opacity: 0;
-  transform: translateY(1.75rem);
-  transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: translateY(1rem);
+  transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 [data-reveal].is-visible {
@@ -388,138 +580,32 @@ a {
 
 /* ---------- Projects ---------- */
 
-.feature {
-  margin-bottom: clamp(3.5rem, 7vw, 5.5rem);
-}
-
-.feature__head {
+.work {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   gap: 1rem clamp(1.5rem, 4vw, 3rem);
-  margin-bottom: 1.75rem;
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--strong);
 }
 
-.feature__title {
+.work__title {
   font-family: var(--display);
   font-weight: 800;
   font-size: clamp(2rem, 4vw, 3.1rem);
   line-height: 1;
   letter-spacing: -0.035em;
   color: var(--strong);
+  text-wrap: balance;
 }
 
-.feature__text {
+.work__text {
   max-width: 36rem;
 }
 
-/* The snapshot sits in a simple browser window. */
-.browser {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  overflow: hidden;
-  box-shadow: 0 1.5rem 3rem -1.5rem rgba(0, 0, 0, 0.28);
-}
-
-.browser__bar {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.15rem 0.9rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-  font-size: 0.875rem;
-}
-
-.browser__dots {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.browser__dots i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--line);
-}
-
-.browser__host {
-  flex: 1;
-  min-width: 0;
-  padding: 0.2rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.browser__screen {
-  width: 100%;
-  background: var(--bg);
-}
-
-/* A heading and a short note that introduce a group of projects. */
-.project-group {
-  margin-bottom: 2rem;
-}
-
-.project-group .project-list__title {
-  margin-bottom: 1rem;
-}
-
-.project-group__intro {
-  max-width: 40rem;
-}
-
-/* One website per row: its homepage beside its name and market. */
-.store-list {
+/* The three parts of each site, listed under the work they belong to. */
+.project-list--layers {
   margin-bottom: clamp(3.5rem, 7vw, 5.5rem);
-}
-
-.store {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
-  align-items: start;
-  padding-block: 2rem;
-  border-top: 1px solid var(--line);
-}
-
-.store:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.store__shot {
-  display: block;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface);
-}
-
-.store__shot img {
-  width: 100%;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@media (hover: hover) {
-  .store:hover .store__shot img {
-    transform: scale(1.04);
-  }
-}
-
-.store__body {
-  max-width: 36rem;
-}
-
-.store__market {
-  margin: 0.3rem 0 0.75rem;
-  font-weight: 600;
-  color: var(--muted);
 }
 
 .project-list__title {
@@ -631,19 +717,62 @@ a {
 /* ---------- Education ---------- */
 
 .timeline__item {
+  --rail-x: calc(8rem + 1.5rem + 0.35rem - 1px);
+  position: relative;
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  gap: 0.25rem 2rem;
-  padding-block: 1.5rem;
-  border-top: 1px solid var(--line);
+  grid-template-columns: 8rem 0.7rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 2.25rem;
 }
 
-.timeline__item:first-child {
-  padding-top: 0;
-  border-top: 0;
+.timeline__item:last-child {
+  padding-bottom: 0;
+}
+
+/* The marker. The most recent school gets the accent. */
+.timeline__item::before {
+  content: '';
+  grid-column: 2;
+  grid-row: 1;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: 0.45rem;
+  border: 2px solid var(--strong);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.timeline__item:first-child::before {
+  border-color: var(--mango);
+  background: var(--mango);
+}
+
+/* The rail draws down to the next marker once the item is on screen. */
+.timeline__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: var(--rail-x);
+  top: 1.35rem;
+  bottom: -0.35rem;
+  width: 2px;
+  background: var(--line);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.9s 0.35s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.timeline__item.is-visible::after {
+  transform: scaleY(1);
+}
+
+.timeline__body {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 .timeline__period {
+  grid-column: 1;
+  grid-row: 1;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--muted);
@@ -701,7 +830,8 @@ a {
   margin-top: 2rem;
 }
 
-.contact__copy {
+.contact__copy,
+.flow__again {
   min-height: 2.75rem;
   padding: 0 0.9rem;
   border: 1.5px solid var(--band-muted);
@@ -713,7 +843,8 @@ a {
   transition: background-color 0.15s, border-color 0.15s;
 }
 
-.contact__copy:hover {
+.contact__copy:hover,
+.flow__again:not([aria-disabled='true']):hover {
   border-color: var(--band-ink);
   background: var(--wash);
 }
@@ -830,13 +961,12 @@ a {
     position: static;
   }
 
-  .hero__inner {
+  .hero__lower {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
   }
 
-  .hero__text {
-    padding-bottom: 2.5rem;
+  .flow {
+    justify-self: start;
   }
 
 }
@@ -896,10 +1026,28 @@ a {
   }
 
   .project,
-  .store,
-  .feature__head,
-  .timeline__item {
+  .work {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The year moves above the school, and the rail runs down the left edge. */
+  .timeline__item {
+    --rail-x: calc(0.35rem - 1px);
+    grid-template-columns: 0.7rem minmax(0, 1fr);
+    gap: 0.15rem 1rem;
+  }
+
+  .timeline__item::before {
+    grid-column: 1;
+  }
+
+  .timeline__period {
+    grid-column: 2;
+  }
+
+  .timeline__body {
+    grid-column: 2;
+    grid-row: 2;
   }
 
 }

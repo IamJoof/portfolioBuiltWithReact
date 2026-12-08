@@ -1,66 +1,22 @@
-import { featured, projects, storefronts, storefrontsIntro } from '../data';
-import type { FeaturedProject } from '../data';
-
-// A featured project: its description above a browser-style preview.
-const Feature = ({ project }: { project: FeaturedProject }) => (
-  <article className="feature" data-reveal>
-    <div className="feature__head">
-      <h3 className="feature__title">{project.title}</h3>
-      <div className="feature__text">
-        <p>{project.summary}</p>
-        <p className="project__stack">Built with {project.stack.join(', ')}</p>
-      </div>
-    </div>
-
-    <figure className="browser">
-      <div className="browser__bar">
-        <span className="browser__dots" aria-hidden="true"><i /><i /><i /></span>
-        <span className="browser__host">{project.shot.host}</span>
-      </div>
-      <img
-        className="browser__screen"
-        src={project.shot.src}
-        alt={project.shot.alt}
-        width={1280}
-        height={740}
-        loading="lazy"
-        decoding="async"
-      />
-    </figure>
-  </article>
-);
+import { projects, work } from '../data';
 
 const Projects = () => (
   <section className="section" id="projects" aria-labelledby="projects-title">
     <div className="wrap section__grid">
       <h2 className="section__title" id="projects-title">Projects</h2>
       <div>
-        {featured.map((project) => (
-          <Feature key={project.title} project={project} />
-        ))}
-
-        <div className="project-group" data-reveal>
-          <h3 className="project-list__title">{storefrontsIntro.title}</h3>
-          <p className="project-group__intro">{storefrontsIntro.summary}</p>
-          <p className="project__stack">Built with {storefrontsIntro.stack.join(', ')}</p>
+        <div className="work" data-reveal>
+          <h3 className="work__title">{work.title}</h3>
+          <div className="work__text">
+            <p>{work.summary}</p>
+            <p className="project__stack">Built with {work.stack.join(', ')}</p>
+          </div>
         </div>
-        <ul className="store-list">
-          {storefronts.map((store) => (
-            <li className="store" key={store.host} data-reveal>
-              {/* The text link below goes to the same place, so this one is skipped by keyboards and screen readers. */}
-              <a className="store__shot" href={store.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-                <img src={store.src} alt="" width={960} height={600} loading="lazy" decoding="async" />
-              </a>
-              <div className="store__body">
-                <h4 className="project__title">{store.name}</h4>
-                <p className="store__market">{store.market}</p>
-                <p>{store.summary}</p>
-                <p className="project__links">
-                  <a href={store.url} target="_blank" rel="noopener noreferrer">
-                    Visit {store.host}<span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </p>
-              </div>
+        <ul className="project-list project-list--layers">
+          {work.layers.map((layer) => (
+            <li className="project" key={layer.name} data-reveal>
+              <h4 className="project__title">{layer.name}</h4>
+              <p className="project__body">{layer.summary}</p>
             </li>
           ))}
         </ul>
