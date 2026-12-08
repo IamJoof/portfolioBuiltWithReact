@@ -13,7 +13,7 @@ export const profile = {
   intro:
     'I build the storefronts, APIs and admin panels behind online print shops in seven countries.',
   about: [
-    'I am a web developer at Glophics, where I work on sticker-printing websites for seven countries and on MAKUMO, a banner shop for Japan. I graduated with a Bachelor of Science in Information Technology from Cebu Technological University, Danao Campus.',
+    'I am a web developer at Glophics, where I work on sticker-printing websites for seven countries. I graduated with a Bachelor of Science in Information Technology from Cebu Technological University, Danao Campus.',
     'I enjoy learning new technologies, improving my skills, and contributing to projects that create value. My goal is to keep growing through hands-on experience, teamwork and continuous learning.',
   ],
 };
@@ -31,19 +31,7 @@ export interface FeaturedProject {
 }
 
 // Shown large, with a homepage snapshot.
-export const featured: FeaturedProject[] = [
-  {
-    title: 'MAKUMO',
-    summary:
-      'An online banner-printing shop for Japan, built as one monorepo with an API, a storefront and an admin panel. It is still in development.',
-    stack: ['NestJS', 'Nuxt 4', 'Nuxt UI', 'Tailwind CSS', 'Drizzle ORM', 'MySQL', 'TypeScript'],
-    shot: {
-      src: '/work/makumo.webp',
-      alt: 'Homepage of the MAKUMO banner shop, showing a printed banner on a wall',
-      host: 'dev.makumo.jp',
-    },
-  },
-];
+export const featured: FeaturedProject[] = [];
 
 export interface Storefront {
   name: string;
